@@ -114,31 +114,21 @@ if os.path.exists("adapters/a1/training_meta.json"):
     m = json.load(open("adapters/a1/training_meta.json"))
     print(m["gpu"], m["train_minutes_total"], "min over", len(m["sessions"]), "session(s)")
 """)
-md("""## 3. Experiments on the practice set (Step 5)
-`scripts/colab_jobs.py` starts this account's jobs side by side on the T4 (main: M0+A1, M1+A1, then the
-MEMORY.md demo; helper: M0+A0, M1+A0 and the 40-word memory ablation). Finished (version, seed) runs are
-skipped, so re-running resumes. It prints progress every 5 minutes.""")
+md("""## 3. All remaining runs: practice set, secret test, MEMORY.md demo, memory ablation (Step 5, Arena)
+`scripts/colab_queue.py` keeps 3 processes busy on the T4, in the priority order of `scripts/g34_plan.json`
+(main account: the A1 versions; helper account: the A0 versions and the ablation). Each run is the unchanged
+evaluator. The generation cache (`agent/gen_cache.py`, on Drive) makes a reset runtime resume at the turn
+where it stopped: just **Run all** again. Put `secret_test_questions.jsonl` in the Drive folder first.""")
 code("""
-!git pull -q; python scripts/colab_jobs.py
+import shutil
+SECRET = "secret_test_questions.jsonl"
+if os.path.exists(f"{DRIVE_DIR}/{SECRET}") and not os.path.exists(SECRET):
+    shutil.copy(f"{DRIVE_DIR}/{SECRET}", SECRET)
+print("secret test file here:", os.path.exists(SECRET))
+!git pull -q; python scripts/colab_queue.py --slots 3
 """)
 code("""
 !python -m harness.summarize --group G34 --split dev
-!python -m harness.summarize --group G34abl40 --split dev
-""")
-md("## 4. Secret test (only inside the 48-hour Arena window; skipped until the file is in the repo folder)")
-code("""
-SECRET = "secret_test_questions.jsonl"
-if os.path.exists(SECRET):
-    !python scripts/colab_jobs.py --role test --questions {SECRET}
-else:
-    print("no", SECRET, "here: skipped")
-""")
-md("## 5. Regression gate (real model), trace bundle, dashboard, error candidates")
-code("""
-!python -m harness.smoke --group G34 --memory M1 --adapter A0
-!python -m harness.trace_export --group G34
-!python scripts/dashboard.py --group G34 --split dev
-!python scripts/error_candidates.py --group G34 --split dev --n 80 > outputs/ERRORS_candidates.csv
 """)
 
 nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},

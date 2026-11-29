@@ -1,0 +1,31 @@
+{
+  "_doc": "Priority-ordered run list per Colab account, read by scripts/colab_queue.py (re-read every minute after git pull). main = the account with the A1 adapter; helper = the other one. Each task is one (group, version, split, seed). Seed 13 of every version on the secret test comes first, so a complete leaderboard entry exists early.",
+  "main": [
+    {"split": "test", "config": "M0+A1", "seed": 13},
+    {"split": "test", "config": "M1+A1", "seed": 13},
+    {"split": "demo", "config": "M1+A1", "seed": 13, "group": "G34demo", "questions": "report/memory_demo.jsonl"},
+    {"split": "demo", "config": "M1+A0", "seed": 13, "group": "G34demo", "questions": "report/memory_demo.jsonl"},
+    {"split": "dev", "config": "M0+A1", "seed": 13},
+    {"split": "dev", "config": "M1+A1", "seed": 13},
+    {"split": "dev", "config": "M0+A1", "seed": 42},
+    {"split": "dev", "config": "M1+A1", "seed": 42},
+    {"split": "dev", "config": "M0+A1", "seed": 2026},
+    {"split": "dev", "config": "M1+A1", "seed": 2026},
+    {"split": "test", "config": "M0+A1", "seed": 42},
+    {"split": "test", "config": "M1+A1", "seed": 42},
+    {"split": "test", "config": "M0+A1", "seed": 2026},
+    {"split": "test", "config": "M1+A1", "seed": 2026}
+  ],
+  "helper": [
+    {"split": "test", "config": "M0+A0", "seed": 13},
+    {"split": "test", "config": "M1+A0", "seed": 13},
+    {"split": "dev", "config": "M0+A0", "seed": 2026},
+    {"split": "dev", "config": "M1+A0", "seed": 42},
+    {"split": "dev", "config": "M1+A0", "seed": 2026},
+    {"split": "test", "config": "M0+A0", "seed": 42},
+    {"split": "test", "config": "M1+A0", "seed": 42},
+    {"split": "test", "config": "M0+A0", "seed": 2026},
+    {"split": "test", "config": "M1+A0", "seed": 2026},
+    {"split": "dev", "config": "M1+A0", "seed": 2026, "group": "G34abl40", "env": ["QA_M1_MAX_WORDS=40"]}
+  ]
+}

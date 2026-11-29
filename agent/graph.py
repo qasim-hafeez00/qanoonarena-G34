@@ -110,6 +110,8 @@ class LegalAgent:
             ans = parse_answer(raw)
             a.update(tokens_in=tin, tokens_out=tout, raw_output=raw[:4000], parse_ok=ans.parse_ok,
                      citations=ans.citations, abstain=ans.abstain)
+            if hasattr(self.backend, "take_credit"):  # agent/gen_cache.py (resumable runs only)
+                a.update(cache_hit=self.backend.last_hit)
         return {"messages": messages, "raw": raw, "answer": ans, "tokens_in": tin, "tokens_out": tout}
 
     def cite_check(self, s: TurnState) -> TurnState:
@@ -149,8 +151,16 @@ class LegalAgent:
         t0 = time.perf_counter()
         with self.tracer.span("turn", session_id=session_id, turn=turn, prompt_hash=PROMPT_HASH,
                               user_msg=user_msg, **trace_attrs) as a:
+            if hasattr(self.backend, "take_credit"):
+                self.backend.take_credit()
             out = self.graph.invoke({"session_id": session_id, "turn": turn, "user_msg": user_msg})
             latency = int((time.perf_counter() - t0) * 1000)
+            if hasattr(self.backend, "take_credit"):
+                # a replayed model call took ~0 ms now: count the time it took when it was generated
+                replayed = self.backend.take_credit()
+                if replayed:
+                    a.update(replayed_model_ms=replayed)
+                latency += replayed
             ans: Answer = out["answer"]
             info = {
                 "tokens_in": out.get("tokens_in", 0), "tokens_out": out.get("tokens_out", 0),

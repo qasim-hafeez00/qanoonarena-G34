@@ -12,3 +12,4 @@ report/*.aux
 report/*.log
 report/*.out
 local_runs/
+secret_test_questions.jsonl

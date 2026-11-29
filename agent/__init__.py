@@ -9,6 +9,7 @@
 from harness.backends import make_backend
 from harness.common import load_config
 
+from .gen_cache import cached_backend
 from .graph import LegalAgent
 from .memory import get_memory
 
@@ -16,7 +17,8 @@ from .memory import get_memory
 def build_agent(memory: str = "M0", backend: str | None = None, adapter_path: str | None = None,
                 seed: int = 13, tracer=None, cfg: dict | None = None) -> LegalAgent:
     cfg = cfg or load_config()
-    be = make_backend(backend, adapter_path, cfg)
+    # QA_GEN_CACHE unset (the default, and what the instructor re-runs): the plain fixed backend.
+    be = cached_backend(backend, adapter_path, cfg, make_backend)
     return LegalAgent(get_memory(memory), be, cfg=cfg, tracer=tracer, seed=seed)
 
 

@@ -337,6 +337,12 @@ class SummaryMemory(Memory):
             {"role": "user", "content": f"CURRENT SUMMARY:\n{old or '(empty)'}\n\nNEW MESSAGE (turn {turn}):\n{msg}"},
         ]
         be = self.backend
+        if hasattr(be, "cached"):  # agent/gen_cache.py: replay a stored summary, else compute it
+            settings = {"summary_max_words": self.max_words, "cap_rule": "2w+40"}
+            return be.cached("summary", messages, self.seed, settings, lambda: self._llm_call(be.inner, messages))
+        return self._llm_call(be, messages)
+
+    def _llm_call(self, be, messages) -> tuple[str, int, int]:
         model = getattr(be, "model", None)
         ctx = model.disable_adapter() if model is not None and hasattr(model, "disable_adapter") \
             and hasattr(model, "peft_config") else nullcontext()

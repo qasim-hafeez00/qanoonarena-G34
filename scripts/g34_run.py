@@ -40,7 +40,12 @@ def done(group: str, cfg: str, split: str, seed: int, backend: str) -> bool:
         man = json.loads(fp.read_text())
     except json.JSONDecodeError:
         return False
-    return man.get("backend") == backend and bool(man.get("summary"))
+    if man.get("backend") != backend:
+        return False
+    if split in ("test", "demo"):  # no gold answers: no summary, the answers file is the result
+        pred = fp.with_name(fp.name.replace(".json", ".pred.jsonl"))
+        return pred.exists() and pred.stat().st_size > 0
+    return bool(man.get("summary"))
 
 
 def clean_partial_traces(group: str, cfg: str, split: str, seed: int) -> None:
