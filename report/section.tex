@@ -162,8 +162,33 @@ M1+A1 & & & & & & & & \\
 one success and one failure. Quote the memory read/write and the citations from the trace.}
 
 \section{Limitations and ethics}
-\todo{What the system must not be used for; where it was wrong in ways a lay user could not detect;
-every deviation from the fixed controls (or ``None'').}
+\textbf{Not legal advice.} The bot is a 4B-parameter research prototype over seven Acts and a sample of
+Sindh High Court judgments. It must not be used to decide whether to file a case, plead, sign or pay:
+it does not know the facts a lawyer would ask for, any law outside this corpus (the Code of Criminal
+Procedure, provincial laws, later amendments), or how courts apply a section today.
+
+\textbf{Errors a lay user would not see.} (i)~A fluent answer with a confident but uncited section: in our
+demo conversation M1+A1 answered ``Section 361 \ldots{} life imprisonment'' for a phone theft, with no
+citation, because retrieval had missed PPC-379; nothing in the text warns the user. (ii)~Memory can be
+right while retrieval is wrong: the user never says ``theft'', so BM25 cannot find the section, however
+well the facts are remembered. (iii)~The summary can drift: the summariser sometimes writes a legal
+conclusion (``a person aged 18 and above is competent'') into the summary, which a later turn would
+read as a user fact. Pinned key facts are printed by code and are not affected. (iv)~After a
+correction, the retrieval hint still contains the user's first message with the old value.
+
+\textbf{Scope of the evidence.} Practice-set confidence intervals are over 100 conversations written by
+the instructor; the questions follow fixed templates (e.g.\ ``Which section of \ldots{} deals with \ldots''),
+so the scores overstate performance on free-form questions. Accuracy is keyword matching, not a legal
+judgement.
+
+\textbf{Deviations from the fixed controls.} None in \texttt{harness/} or \texttt{config.yaml}; every
+result uses \texttt{--backend hf} and the three fixed seeds. Recorded in \texttt{DEVIATIONS.md}:
+\texttt{transformers<5} pinned on Colab; 2--3 evaluation processes shared one T4 (latency is an upper
+bound); A1 training resumed once from \texttt{checkpoint-100}; the M1 summariser runs with the adapter
+off and a shorter output cap, and its tokens are reported separately because the evaluator does not count
+them; and an opt-in generation cache (\texttt{agent/gen\_cache.py}) made the 931-turn secret-test runs
+resumable after free-tier resets. It replays seeded calls, so it does not change answers. For a
+replayed call, latency is the time measured when the call was first generated.
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]

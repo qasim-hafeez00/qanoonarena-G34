@@ -120,12 +120,26 @@ md("""## 3. All remaining runs: practice set, secret test, MEMORY.md demo, memor
 evaluator. The generation cache (`agent/gen_cache.py`, on Drive) makes a reset runtime resume at the turn
 where it stopped: just **Run all** again. Put `secret_test_questions.jsonl` in the Drive folder first.""")
 code("""
-import shutil
+import shutil, subprocess
 SECRET = "secret_test_questions.jsonl"
 if os.path.exists(f"{DRIVE_DIR}/{SECRET}") and not os.path.exists(SECRET):
     shutil.copy(f"{DRIVE_DIR}/{SECRET}", SECRET)
 print("secret test file here:", os.path.exists(SECRET))
-!git pull -q; python scripts/colab_queue.py --slots 3
+# The queue runs DETACHED, so this cell returns at once and the notebook stays attached to an idle
+# kernel (a long-running cell cannot re-attach after a page reload, and Colab then counts the
+# runtime as inactive). Re-running this cell never starts a second queue.
+running = subprocess.run("pgrep -f 'scripts/colab_queue.py'", shell=True, capture_output=True, text=True).stdout.split()
+if running:
+    print("queue already running, pid(s):", running)
+else:
+    subprocess.run("git pull -q", shell=True)
+    subprocess.Popen("nohup python scripts/colab_queue.py --slots 3 >> outputs/logs/queue.txt 2>&1 &", shell=True)
+    print("queue started in the background; log: outputs/logs/queue.txt")
+""")
+md("Status (re-run this cell any time; it is also what keeps the runtime marked as active):")
+code("""
+!date; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader; tail -n 4 outputs/logs/queue.txt
+!for f in outputs/logs/q_*_run.txt outputs/logs/q_*_prefill.txt; do [ -f "$f" ] && echo "$f: $(tail -c 300 "$f" | tr '\\r' '\\n' | grep -v '^$' | tail -1)"; done; ls results | grep -c pred.jsonl
 """)
 code("""
 !python -m harness.summarize --group G34 --split dev
