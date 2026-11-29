@@ -112,7 +112,7 @@ if os.path.exists("outputs/sft/loss_log.jsonl"):
     plt.savefig("outputs/figures/sft_loss.png", dpi=160, bbox_inches="tight"); plt.show()
 if os.path.exists("adapters/a1/training_meta.json"):
     m = json.load(open("adapters/a1/training_meta.json"))
-    print(m["gpu"], m["train_minutes_total"], "min over", len(m["sessions"]), "session(s)")
+    print({k: v for k, v in m.items() if k != "sessions"})  # never stop Run all here
 """)
 md("""## 3. All remaining runs: practice set, secret test, MEMORY.md demo, memory ablation (Step 5, Arena)
 `scripts/colab_queue.py` keeps 3 processes busy on the T4, in the priority order of `scripts/g34_plan.json`
