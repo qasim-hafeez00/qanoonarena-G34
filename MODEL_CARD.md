@@ -1,16 +1,16 @@
 # MODEL_CARD.md — Group G34, training type A1 (QLoRA SFT)
 
-> Fill the cells marked **TODO** from `adapters/a1/training_meta.json`, `results/*.json` and the
-> notebook output (`notebooks/G34_colab_pipeline.ipynb`, parts 3–4).
+Training metadata as written by the training script: [report/a1_training_meta.json](report/a1_training_meta.json)
+(settings, GPU, resume point and the full `log_history`).
 
 ## Adapter
 | Item | Value |
 | --- | --- |
-| Download link (Hugging Face or Google Drive) | **TODO** |
+| Download link (Google Drive folder `adapters/a1`) | https://drive.google.com/drive/folders/1hQbV4ZGz04ajld3EwNLhHCzYcygEipQq (126.1 MB `adapter_model.safetensors` + tokenizer files) |
 | Base model | Qwen/Qwen3-4B-Instruct-2507 (from harness/config.yaml), loaded in 4-bit NF4 |
 | Method | QLoRA SFT, completion-only loss (loss on the JSON answer only) |
 | LoRA target modules | q, k, v, o, gate, up, down projections |
-| Adapter hash (`adapter_hash` in `results/G34_M0+A1_dev_s13.json`) | **TODO** |
+| Adapter hash (`adapter_hash` in every A1 results manifest) | `42a8d1b54146` |
 
 ## Training data
 | Item | Value |
@@ -38,12 +38,17 @@ Reproduce: notebook part 2 (three commands). Everything is deterministic: the sh
 ## Cost
 | Item | Value |
 | --- | --- |
-| GPU | **TODO** (e.g. Tesla T4 16 GB, Colab) |
-| Training time (wall clock) | **TODO** min |
-| GPU-hours | **TODO** |
+| GPU | Tesla T4 16 GB (free Colab) |
+| Training time (wall clock) | about 231 min in two sessions: about 60 min (from the Colab log times; the runtime was reset after step 100, and `checkpoint-100` was kept) + 170.8 min (resumed from `checkpoint-100`, steps 101 to 464; `train_runtime` 10 237 s) |
+| GPU-hours | about 3.9 T4 GPU-hours (the steps after 100 in the first session were redone) |
+| Throughput (final session) | 0.36 samples/s, 0.045 optimizer steps/s; 4.40 M tokens seen |
 
 ## Training curves
-![SFT loss](adapters/a1/sft_loss.png) **TODO: copy the PNG into report/ and link it here**
+![SFT loss](report/sft_loss.png)
+
+Training loss (logged every 10 steps): 1.243 at step 10, 0.340 at step 60, 0.201 at 110, 0.257 at 210,
+0.117 at 260, 0.145 at 360, 0.155 at 460; mean over the run (`train_loss`) 0.124. Mean token accuracy on
+the answer tokens rose from 0.85 (step 10) to 0.97 (step 464). The loss is on the JSON answer only.
 
 ## Results on the practice set (mean of 3 seeds)
 | Version | Score | Accuracy | Citation F1 |

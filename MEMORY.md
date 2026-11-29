@@ -39,9 +39,43 @@ about the user. Persisting them would let a wrong retrieval or a hallucinated se
 "memory" (error E4).
 
 ## 5. Three example conversations
-*Copied from the `memory_write` / `memory_read` spans. Replace with traces from the final hf runs
-(`traces/G34_M1+A0_dev_s13_*.jsonl`) before submitting.*
+Copied from the `memory_write` / `memory_read` spans of the real-model run
+`traces/G34demo_M1+A0_demo_s13_20261129-200516.jsonl` (Qwen3-4B-Instruct-2507, `--backend hf`, seed 13;
+conversations in [report/memory_demo.jsonl](report/memory_demo.jsonl), run under the separate group id
+`G34demo` so they never mix with graded results). The provided question sets contain no corrections, so
+these two conversations were written for this file.
 
-### Example 1: memory working normally
+### Example 1: memory working normally (the assignment's phone-theft example)
+| Turn | User | Written (`memory_write`) | Read before the next turn (`memory_read`) |
+| --- | --- | --- | --- |
+| 1 | "Someone took my mobile phone from my shop on 3 March 2025." | pin `date: 3 March 2025`; summary (LLM, 13 words): "- Someone took the mobile phone from the shop on 3 March 2025." | 63 tokens: the summary line + `KEY FACTS: - date: 3 March 2025 (turn 1)` |
+| 2 | "I know who did it. It was my neighbour." | summary rewritten (27 words), adds "- My neighbour took the mobile phone from the shop on 3 March 2025." | 83 tokens: both lines + the pinned date |
+| 3 | "Which section of the Pakistan Penal Code applies to what happened to me, and what is the maximum prison term?" | pin `act: Pakistan Penal Code, 1860` | the model sees the phone, the shop, the date and the known neighbour, which turn 3 alone does not contain |
+
+With M0 the third message arrives with only the last two raw turns. With M1 the retrieval query is the
+question plus the hint "Someone took my mobile phone from my shop on 3 March 2025 …". (The answer still
+fails, see example 3.)
+
 ### Example 2: the user corrects an earlier fact
-### Example 3: a case where our memory still fails, and why
+| Turn | User | Written | Read before the next turn |
+| --- | --- | --- | --- |
+| 1 | "My nephew is 15 years old. Last week he signed a written agreement to sell me his motorcycle." | pin `age: 15 years old`; `discussed: CA-29` (cited, passed the checker); summary "- My nephew is 15 years old / - Last week he signed …" | `age: 15 years old (turn 1)`, sources cited earlier: CA-29 |
+| 2 | "Sorry, I made a mistake about his age: he is actually 19, not 15." | `correction_detected`; **supersede** `age: 15 years old`; **pin** `age: 19 years old` (the bare "19" counts as an age in a correction; "not 15" is recognised as the old value); summary rewritten to "- My nephew is 19 years old …" (the 15 line is gone) | `age: 19 years old (turn 2)` and `corrected by the user, do NOT use: 15 years old (turn 1)` |
+| 3 | "I paid him 30,000 rupees in advance." | pin `money: Rs. 30,000`; `discussed: CA-65` | 134 tokens: summary (19 years old, agreement, Rs. 30,000), key facts, the "do NOT use: 15" line, sources CA-29, CA-65 |
+| 4 | "Given his age, which section of the Contract Act, 1872 decides whether he was competent …?" | — | the answer is reasoned on **19**: "Since the nephew is 19 years old, he is of …" (M1+A0). At turn 2 the bot itself replied "The nephew's age has been corrected from 15 to 19 years old." |
+
+### Example 3: where our memory still fails, and why
+Same two conversations, same trace:
+1. **Memory cannot fix a vocabulary gap (E1).** In example 1 the user never says "theft", so BM25 does not
+   find PPC-379 even with the hint; turn 3 retrieved `SHC-138377, SHC-122208, SHC-127603, PPC-402C`. M1+A0
+   then correctly says the documents do not contain the answer, and M1+A1 invents "Section 361 … life
+   imprisonment" with no citation. The facts were remembered; the law was not found.
+2. **A superseded value still reaches retrieval (E4 risk).** The retrieval hint includes the user's *first*
+   fact-bearing message verbatim, so after the correction the turn-3 and turn-4 queries still contain
+   "My nephew is 15 years old". The prompt is right (19, with "do NOT use: 15"), but the stale number goes
+   to the search engine. Fix (not applied, to keep all M1 runs on one code version): drop hint text that
+   contains a superseded value.
+3. **Summary drift.** After turn 4 the summariser added "- Section 11 of the Contract Act, 1872 applies … A
+   person aged 18 and above is competent …", i.e. legal analysis the summary prompt forbids. It happened on
+   the last turn, so no answer read it, but in a longer conversation it would feed a model guess back as a
+   "fact" (E4). The pinned key facts are printed by code and are not affected.
