@@ -78,6 +78,8 @@ def main(argv=None):
     p.add_argument("--ablation-group", default="G34abl40")
     p.add_argument("--errors", default="ERRORS.csv")
     p.add_argument("--train-meta", default="adapters/a1/training_meta.json")
+    p.add_argument("--train-gpu-hours", type=float, default=None,
+                   help="total training GPU-hours over all sessions (training_meta only times the last session)")
     p.add_argument("--out", default="report/generated")
     a = p.parse_args(argv)
     out = ROOT / a.out
@@ -106,6 +108,9 @@ def main(argv=None):
         md += ["## Training", f"- GPU: {gpu}", f"- train_runtime: {minutes:.1f} min = {gpu_h:.2f} GPU-hours",
                f"- loss first/last logged: {losses[0]['loss']:.4f} -> {losses[-1]['loss']:.4f}" if losses else "- no loss logged",
                f"- steps: {losses[-1]['step'] if losses else '?'}"]
+    if a.train_gpu_hours is not None:
+        md.append(f"- total over all training sessions (given): {a.train_gpu_hours:.2f} GPU-hours")
+        gpu_h = a.train_gpu_hours
 
     # ---- cost table ---------------------------------------------------------------------
     ms = manifests(a.group, a.split)
