@@ -4,16 +4,28 @@
 | --- | --- |
 | Step 1 questions | `contrib/G34.jsonl` (built by `scripts/make_contrib_g34.py`; checker: OK) |
 | Step 1 review of another group | `review/G34_review.csv` (evidence helper: `scripts/review_helper.py`) |
-| Memory (Step 2) | `agent/memory/m1_summary.py`, rules in `MEMORY.md` |
-| Training (Step 3) | `agent/training/prepare_sft.py`, `notebooks/G34_colab_pipeline.ipynb`, `MODEL_CARD.md` |
+| Memory (Step 2) | `agent/memory/m1_summary.py`; rules and 3 traced examples (incl. a correction) in `MEMORY.md` |
+| Training (Step 3) | `agent/training/prepare_sft.py`, `agent/training/train_sft.py`, `MODEL_CARD.md` (loss curve `report/sft_loss.png`, metadata `report/a1_training_meta.json`) |
 | Citation checker (Step 4) | `agent/cite_check.py` (normalise, then drop) |
-| Runs, dashboard, errors (Steps 4–5) | `scripts/g34_run.py` (resumable), `scripts/dashboard.py`, `scripts/error_candidates.py` → `ERRORS.csv` |
-| Report (Step 6) | `report/section.tex` |
-| Deviations | `DEVIATIONS.md` (no change to `harness/`) |
+| Traces (Step 4) | every run writes `traces/*.jsonl` (also mirrored to Arize Phoenix in Colab); bundles: `python -m harness.trace_export --group G34 --split dev` / `--split test` → `submission/` |
+| Automatic test (Step 4) | `.github/workflows/regression.yml` + `scripts/pre-push`, reference `results/accepted_smoke.json` |
+| Dashboard (Step 4) | `python scripts/dashboard.py --group G34 --split dev` → `report/dashboard_dev.html` / `.png` |
+| 60 labelled mistakes (Step 4) | `ERRORS.csv` (candidates: `scripts/error_candidates.py`, review sheet: `scripts/error_review.py`) |
+| Results (Step 5) | `results/` as written by `harness.evaluate` (never edited); tables: `python -m harness.summarize --group G34 --split dev` and `scripts/report_numbers.py` |
+| Memory experiment (Step 5.2) | group `G34abl40` (`QA_M1_MAX_WORDS=40`) |
+| Report (Step 6) | `report/section.tex` (tables `\input` from `report/generated/`) |
+| Deviations | `DEVIATIONS.md` (nothing in `harness/` or `config.yaml` changed) |
 
-Order on Colab (T4): run `notebooks/G34_colab_pipeline.ipynb` top to bottom. It trains A1, then
-runs `M0+A0 → M1+A0 → M0+A1 → M1+A1` × seeds 13, 42, 2026 with resume. Outputs are kept on Google Drive.
-GitHub Actions variables: `QA_GROUP=G34`, `QA_MEMORY=M1`.
+**How the runs were made.** `notebooks/G34_colab_pipeline.ipynb` on free Colab T4s: setup, QLoRA training
+(main account), then `scripts/colab_queue.py` runs every remaining (version, seed) from
+`scripts/g34_plan.json`, 3 processes per T4, each the unchanged `harness.evaluate`. The opt-in seeded
+generation cache `agent/gen_cache.py` (`QA_GEN_CACHE`) lets a run restarted after a free-tier reset replay
+the turns it already generated (see `DEVIATIONS.md`). Without `QA_GEN_CACHE` the agent is the plain
+fixed backend, which is what a re-run uses:
+
+```bash
+python -m harness.evaluate --group G34 --memory M1 --adapter A1 --adapter-path ./adapters/a1        --split test --questions secret_test_questions.jsonl --all-seeds
+```
 
 ---
 
