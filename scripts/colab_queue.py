@@ -106,6 +106,7 @@ def main(argv=None):
     p.add_argument("--cache", default=None, help="QA_GEN_CACHE directory (default: outputs/gen_cache, on Drive)")
     p.add_argument("--no-helpers", action="store_true", help="never start reverse prefill helpers")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--allow-cpu", action="store_true", help="start even without a CUDA GPU (not for real runs)")
     a = p.parse_args(argv)
     role = a.role
     role_file = ROOT / "outputs" / "ROLE"  # on Drive: pins this account's role (e.g. "helper-rev")
@@ -113,6 +114,14 @@ def main(argv=None):
         role = role_file.read_text().strip()
     if role == "auto":
         role = "main" if (ROOT / AD / "adapter_config.json").exists() or any((ROOT / "outputs" / "sft").glob("checkpoint-*")) else "helper"
+    if not a.dry_run and not a.allow_cpu:
+        try:
+            import torch
+            has_gpu = torch.cuda.is_available()
+        except ImportError:
+            has_gpu = False
+        if not has_gpu:  # never generate official answers on a CPU runtime
+            sys.exit("no CUDA GPU on this runtime: the queue is not started (use --allow-cpu to override)")
     os.environ["QA_GEN_CACHE"] = a.cache or str(ROOT / "outputs" / "gen_cache")
     logs = ROOT / "outputs" / "logs"
     logs.mkdir(parents=True, exist_ok=True)
