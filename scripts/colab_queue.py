@@ -37,8 +37,12 @@ def tid(t: dict) -> str:
 
 
 def load_plan(role: str) -> list[dict]:
+    """`<list>` = that list in priority order; `<list>-rev` = the same list from the end, so two
+    accounts can share one list and only overlap where they meet."""
     subprocess.run(["git", "pull", "-q"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return json.loads(PLAN.read_text())[role]
+    name, rev = (role[:-4], True) if role.endswith("-rev") else (role, False)
+    tasks = json.loads(PLAN.read_text())[name]
+    return tasks[::-1] if rev else tasks
 
 
 def questions(t: dict) -> str | None:
@@ -104,6 +108,9 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
     role = a.role
+    role_file = ROOT / "outputs" / "ROLE"  # on Drive: pins this account's role (e.g. "helper-rev")
+    if role == "auto" and role_file.exists() and role_file.read_text().strip():
+        role = role_file.read_text().strip()
     if role == "auto":
         role = "main" if (ROOT / AD / "adapter_config.json").exists() or any((ROOT / "outputs" / "sft").glob("checkpoint-*")) else "helper"
     os.environ["QA_GEN_CACHE"] = a.cache or str(ROOT / "outputs" / "gen_cache")
