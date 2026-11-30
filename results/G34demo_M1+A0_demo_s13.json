@@ -1,0 +1,31 @@
+{
+  "run_id": "G34demo_M1+A0_demo_s13_20261129-200516",
+  "group_id": "G34demo",
+  "config": "M1+A0",
+  "memory": "M1",
+  "adapter": "A0",
+  "seed": 13,
+  "split": "demo",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 2,
+  "wall_clock_s": 305.1,
+  "python": "3.13.16",
+  "summary": {
+    "score": 15.0,
+    "accuracy": 0,
+    "citation_f1": 0.0,
+    "abstain_f1": 0.0,
+    "memory_recall": 0.0,
+    "efficiency": 1.0,
+    "tokens_per_turn": 2054,
+    "latency_p50_ms": 54158,
+    "latency_p95_ms": 54158,
+    "ungrounded_rate": 0,
+    "n_turns": 2
+  },
+  "warning": ""
+}

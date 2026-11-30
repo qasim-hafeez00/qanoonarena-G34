@@ -1,0 +1,31 @@
+{
+  "run_id": "G34abl40_M1+A0_dev_s13_20261126-234808",
+  "group_id": "G34abl40",
+  "config": "M1+A0",
+  "memory": "M1",
+  "adapter": "A0",
+  "seed": 13,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 7267.4,
+  "python": "3.13.16",
+  "summary": {
+    "score": 89.3,
+    "accuracy": 0.84,
+    "citation_f1": 0.9312,
+    "abstain_f1": 0.9268,
+    "memory_recall": 0.825,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1439.2,
+    "latency_p50_ms": 26047,
+    "latency_p95_ms": 47810,
+    "ungrounded_rate": 0,
+    "n_turns": 100
+  },
+  "warning": ""
+}
