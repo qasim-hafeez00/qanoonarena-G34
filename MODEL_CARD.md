@@ -67,8 +67,9 @@ section, often the same one (PPC 361, TPA 13), and repeats its own earlier wrong
 
 ## Known failure cases (from `ERRORS.csv`, configs with A1)
 1. **E4, M0+A1, DEV-T3-0052 turn 5.** The 2-turn window held the adapter's own earlier wrong replies
-   ("Section 101 of the Transfer of Property Act"), and it answered "Section 101 of the Contract Act, 1872",
-   which does not exist in that sense (gold: CA-52, order of performance of reciprocal promises).
+   ("Section 101 of the Transfer of Property Act"), and it answered "Section 101 of the Contract Act, 1872
+   (Effect of mistake as to law)". There is no CA-101 in the corpus, and that title belongs to CA-21
+   (gold: CA-52, order of performance of reciprocal promises).
 2. **E3 + E2, M0+A1, DEV-T4-0065 turn 5.** The section (CPC-104) was named in turn 1 and fell out of the
    window. The adapter answered with a memorised training pattern, "the most recent amendment note for
    section 13 of the Transfer of Property Act …", uncited (gold: Act XLVIII of 2016).
