@@ -50,12 +50,30 @@ Training loss (logged every 10 steps): 1.243 at step 10, 0.340 at step 60, 0.201
 0.117 at 260, 0.145 at 360, 0.155 at 460; mean over the run (`train_loss`) 0.124. Mean token accuracy on
 the answer tokens rose from 0.85 (step 10) to 0.97 (step 464). The loss is on the JSON answer only.
 
-## Results on the practice set (mean of 3 seeds)
-| Version | Score | Accuracy | Citation F1 |
-| --- | --- | --- | --- |
-| M0+A0 | **TODO** | | |
-| M0+A1 | **TODO** | | |
+## Results on the practice set (mean over the seeds that finished; 95% CI over conversations)
+From `python -m harness.summarize --group G34 --split dev` on the unchanged `results/` files.
 
-## Known failure cases
-At least 3 examples where the trained model is wrong, with the error code (E1 to E8), taken from
-`ERRORS.csv` rows with config `M0+A1` or `M1+A1`. **TODO**
+| Version | Seeds | Score | Accuracy | Citation F1 | Abstain F1 | Memory recall | Tokens/turn |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| M0+A0 | 13, 42, 2026 | 62.00 [54.81, 69.33] | 0.65 | 0.52 | 0.61 | 0.32 | 1695 |
+| M0+A1 | 13 | 59.43 [54.25, 64.85] | 0.53 | 0.49 | 1.00 | 0.07 | 1617 |
+| M1+A0 | 13, 42 | 89.31 [84.28, 93.33] | 0.84 | 0.94 | 0.92 | 0.81 | 1427 |
+| M1+A1 | 13 | 94.55 [91.20, 97.39] | 0.88 | 0.97 | 1.00 | 0.95 | 1394 |
+
+Training effect +1.48 points [-2.69, +5.49] (not significant); interaction with M1 memory +7.64 [+1.02, +14.18].
+What A1 learned: the output format and when to say "I am not sure" (abstain F1 1.00 with and without
+memory). What it did not learn: answering from a 2-turn window that has lost the topic. There it guesses a
+section, often the same one (PPC 361, TPA 13), and repeats its own earlier wrong replies (E4).
+
+## Known failure cases (from `ERRORS.csv`, configs with A1)
+1. **E4, M0+A1, DEV-T3-0052 turn 5.** The 2-turn window held the adapter's own earlier wrong replies
+   ("Section 101 of the Transfer of Property Act"), and it answered "Section 101 of the Contract Act, 1872",
+   which does not exist in that sense (gold: CA-52, order of performance of reciprocal promises).
+2. **E3 + E2, M0+A1, DEV-T4-0065 turn 5.** The section (CPC-104) was named in turn 1 and fell out of the
+   window. The adapter answered with a memorised training pattern, "the most recent amendment note for
+   section 13 of the Transfer of Property Act …", uncited (gold: Act XLVIII of 2016).
+3. **E2 + E5, M1+A1, DEV-T4-0066 turn 4.** Memory pinned TPA-5 and retrieval returned TPA-5 first, but the
+   adapter recited and cited TPA-118's amendment note. The citation is grounded, so the checker keeps it.
+4. **E5, M1+A1, DEV-T2-0031 / 0034 / 0036.** The right judgment is retrieved and cited, but the outcome is
+   wrong ("dismissed" vs. allowed, "allowed" vs. dismissed, "acquitted" vs. set aside). The short
+   "The court's decision: X." format learned in SFT gives no room to quote the operative paragraph.
