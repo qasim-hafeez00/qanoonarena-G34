@@ -24,7 +24,8 @@ the turns it already generated (see `DEVIATIONS.md`). Without `QA_GEN_CACHE` the
 fixed backend, which is what a re-run uses:
 
 ```bash
-python -m harness.evaluate --group G34 --memory M1 --adapter A1 --adapter-path ./adapters/a1 \n       --split test --questions secret_test_questions.jsonl --all-seeds
+python -m harness.evaluate --group G34 --memory M1 --adapter A1 --adapter-path ./adapters/a1 \
+       --split test --questions secret_test_questions.jsonl --all-seeds
 ```
 
 ---
