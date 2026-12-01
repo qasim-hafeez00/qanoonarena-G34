@@ -1,9 +1,14 @@
 {
- "_doc": "TEMPORARY (1 Dec, evening): only the secret-test seed-13 runs, so that free slots prefill them from the end and seed 13 of every version finishes tonight. The full plan is in scripts/g34_plan_full.json; copy it back to continue with the dev and extra test seeds.",
+ "_doc": "TEMPORARY (1 Dec, evening): only the secret-test seed-13 runs. 'main' (the account or teammate working in account 0's Drive folder, which has the adapter) finishes all three unfinished ones; account 2's cache is merged in by the setup cell. Free slots prefill the runs from the end. The full plan is in scripts/g34_plan_full.json.",
  "main": [
   {
    "split": "test",
    "config": "M0+A1",
+   "seed": 13
+  },
+  {
+   "split": "test",
+   "config": "M1+A0",
    "seed": 13
   },
   {

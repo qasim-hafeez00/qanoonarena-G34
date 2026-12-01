@@ -58,7 +58,18 @@ for d in ["results", "traces", "adapters", "submission", "outputs"]:
     if os.path.isdir(d):
         subprocess.run(f"cp -rn {d}/. {target}/ && rm -rf {d}", shell=True, check=True)
     os.symlink(target, d)
+# Generation caches from other accounts (a Drive folder shared with this account and added to
+# My Drive as a shortcut named gen_cache..., or placed in outputs/ as gen_cache_<name>): entries
+# are keyed by content, so merging them only lets runs resume where the other account stopped.
+import glob
+mine = os.path.realpath("outputs/gen_cache"); os.makedirs(mine, exist_ok=True)
+for extra in glob.glob("/content/drive/MyDrive/gen_cache*") + glob.glob(f"{DRIVE_DIR}/outputs/gen_cache_*"):
+    if os.path.isdir(extra) and os.path.realpath(extra) != mine:
+        subprocess.run(f"cp -n '{extra}'/*.jsonl '{mine}'/", shell=True)
+        print("merged generation cache from", extra)
 print(os.getcwd(), os.listdir("."))
+print("adapter here:", os.path.exists("adapters/a1/adapter_config.json"),
+      "| secret test here:", os.path.exists(f"{DRIVE_DIR}/secret_test_questions.jsonl"))
 """)
 code("""
 # transformers < 5: the fixed harness/backends.py reads `ids.shape` from apply_chat_template,
