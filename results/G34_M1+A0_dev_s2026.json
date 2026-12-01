@@ -1,0 +1,31 @@
+{
+  "run_id": "G34_M1+A0_dev_s2026_20261201-143415",
+  "group_id": "G34",
+  "config": "M1+A0",
+  "memory": "M1",
+  "adapter": "A0",
+  "seed": 2026,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 3950.2,
+  "python": "3.13.16",
+  "summary": {
+    "score": 90.13,
+    "accuracy": 0.86,
+    "citation_f1": 0.9375,
+    "abstain_f1": 0.9268,
+    "memory_recall": 0.825,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1436.5,
+    "latency_p50_ms": 40572,
+    "latency_p95_ms": 75099,
+    "ungrounded_rate": 0,
+    "n_turns": 100
+  },
+  "warning": ""
+}

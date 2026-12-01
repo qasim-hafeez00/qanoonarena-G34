@@ -56,14 +56,22 @@ From `python -m harness.summarize --group G34 --split dev` on the unchanged `res
 | Version | Seeds | Score | Accuracy | Citation F1 | Abstain F1 | Memory recall | Tokens/turn |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M0+A0 | 13, 42, 2026 | 62.00 [54.81, 69.33] | 0.65 | 0.52 | 0.61 | 0.32 | 1695 |
-| M0+A1 | 13 | 59.43 [54.25, 64.85] | 0.53 | 0.49 | 1.00 | 0.07 | 1617 |
-| M1+A0 | 13, 42 | 89.31 [84.28, 93.33] | 0.84 | 0.94 | 0.92 | 0.81 | 1427 |
+| M0+A1 | 13, 42 | 59.97 [54.85, 64.99] | 0.54 | 0.49 | 1.00 | 0.09 | 1615 |
+| M1+A0 | 13, 42, 2026 | 89.58 [84.78, 93.66] | 0.85 | 0.94 | 0.92 | 0.82 | 1430 |
 | M1+A1 | 13 | 94.55 [91.20, 97.39] | 0.88 | 0.97 | 1.00 | 0.95 | 1394 |
 
-Training effect +1.48 points [-2.69, +5.49] (not significant); interaction with M1 memory +7.64 [+1.02, +14.18].
+Memory effect +31.16 points [+25.47, +36.66]. Training effect +1.59 points [-2.26, +5.19] (not significant); interaction with M1 memory +6.86 [+0.63, +13.98].
 What A1 learned: the output format and when to say "I am not sure" (abstain F1 1.00 with and without
 memory). What it did not learn: answering from a 2-turn window that has lost the topic. There it guesses a
 section, often the same one (PPC 361, TPA 13), and repeats its own earlier wrong replies (E4).
+
+## Secret test (Arena window)
+All four versions were run on `secret_test_questions.jsonl` (371 conversations, 931 turns) with the
+unchanged `python -m harness.evaluate ... --split test --questions secret_test_questions.jsonl`, **seed 13
+only**: the free Colab GPU quota ran out before seeds 42 and 2026 could run (see `DEVIATIONS.md`).
+Files: `results/G34_<version>_test_s13.pred.jsonl` and `.json`; traces in
+`submission/G34_traces_test.jsonl.gz` (4 runs, 3,724 turns, all required spans). Scores come from the
+instructor's gold answers.
 
 ## Known failure cases (from `ERRORS.csv`, configs with A1)
 1. **E4, M0+A1, DEV-T3-0052 turn 5.** The 2-turn window held the adapter's own earlier wrong replies

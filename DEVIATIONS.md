@@ -4,6 +4,21 @@
 The model, corpus, retriever settings, prompt cap, memory budget, decoding settings, training limits
 and the three seeds (13, 42, 2026) are the fixed ones. All submitted results use `--backend hf`.
 
+## Deviation: not every seed was run
+
+Only free Colab T4s were available, and the free GPU quota of every account we could use ran out on 2026-12-01.
+
+| Split | Version | Seeds run | Missing |
+| --- | --- | --- | --- |
+| test (secret, 371 conversations) | M0+A0, M0+A1, M1+A0, M1+A1 | 13 | 42, 2026 |
+| dev | M0+A0 | 13, 42, 2026 | none |
+| dev | M1+A0 | 13, 42, 2026 | none |
+| dev | M0+A1 | 13, 42 | 2026 |
+| dev | M1+A1 | 13 | 42, 2026 |
+
+Each run that exists is complete (all conversations) and was made by the unchanged `harness.evaluate`; no results file was edited. Report tables average over the seeds listed here.
+
+
 The design choices below are **not** deviations. They are listed so the instructor can check them.
 
 | Date | What we did | Why | Which results it affects |
@@ -17,3 +32,4 @@ The design choices below are **not** deviations. They are listed so the instruct
 | 2026-11-27 | Free Colab T4s only (two Google accounts). To fit the GPU quota, 2–3 evaluation processes share one T4 at a time (e.g. M0+A0, M1+A0 and the ablation together). Each process is the unchanged `harness.evaluate`, one (version, seed) at a time. | Not enough free GPU time to run 27 evaluations one after another before the deadline. Scores and tokens are unaffected (same model, seed, decoding); only wall-clock latency is inflated by sharing the GPU, so the latency columns are an upper bound and compare versions only roughly. | Latency columns of the cost table |
 | 2026-11-27 | The A1 training run was interrupted once (Colab runtime reset at step ~100) and resumed from `outputs/sft/checkpoint-100` (optimizer, scheduler and RNG state restored by the HF Trainer). | Free-tier runtime limit. | A1 adapter; training time is the sum of both sessions |
 | 2026-11-30 | Resumable runs: an opt-in generation cache in our agent code (`agent/gen_cache.py`, on only when `QA_GEN_CACHE` is set). Each model call (answer, and the M1 summary) is keyed on the model + adapter weights hash, the messages, the seed and the decoding settings, and its output is stored. A run restarted after a Colab reset replays the stored calls and generates the rest; a second process may fill the cache for the same run from the last session backwards (`scripts/prefill.py`). The official results files are still written only by the unchanged `python -m harness.evaluate`. | The secret test is 931 turns per run (12 runs), about 10 GPU-hours each on a shared free T4, and the evaluator writes nothing until a run ends, so free-tier resets would have lost whole runs. The fixed backend seeds every call (`torch.manual_seed(seed)` before each `generate`), so a stored call is the call an uninterrupted run makes. Without `QA_GEN_CACHE` (the instructor's re-run) the code path is the plain backend. Checked: identical answers with no cache, cache fill, and strict replay. | Latency only: for a replayed call, `latency_ms` = pipeline time now + the model time measured when the call was generated (`replayed_model_ms` and `cache_hit` in the trace). Answers, citations and tokens are unaffected. |
+| 2026-12-01 | The last secret-test runs were finished on a third Google account. Its runtime merged the generation caches (`agent/gen_cache.py`) of the other two accounts, so each run resumed at the turn where the previous account stopped. Result and trace files were copied from each account's Drive unchanged (MD5 checked). Partial traces of runs that were interrupted and later completed elsewhere (test M1+A0 s13 on the second account, dev M1+A1 s42, ablation s2026) are not in the bundle. | Free GPU quota ran out on the first two accounts. Cache entries are keyed by content (weights hash, messages, seed, decoding), so a merged entry is the same call an uninterrupted run makes. | Latency of replayed calls only (as in the row above). |
