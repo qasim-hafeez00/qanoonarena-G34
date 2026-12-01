@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 while true; do
   date
   nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader
-  pgrep -f 'python scripts/[c]olab_queue.py' >/dev/null && echo "queue: running" || echo "queue: NOT running"
+  pgrep -f 'scripts/[c]olab_queue.py' >/dev/null && echo "queue: running" || echo "queue: NOT running"
   for f in $(ls -t outputs/logs/q_*_run.txt 2>/dev/null | head -3); do
     echo "$(basename "$f"): $(tail -c 2000 "$f" | tr '\r' '\n' | grep -a session | tail -1)"
   done
