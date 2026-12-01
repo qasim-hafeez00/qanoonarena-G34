@@ -128,7 +128,7 @@ print("secret test file here:", os.path.exists(SECRET))
 # The queue runs DETACHED, so this cell returns at once and the notebook stays attached to an idle
 # kernel (a long-running cell cannot re-attach after a page reload, and Colab then counts the
 # runtime as inactive). Re-running this cell never starts a second queue.
-running = subprocess.run("pgrep -f 'scripts/colab_queue.py'", shell=True, capture_output=True, text=True).stdout.split()
+running = subprocess.run("pgrep -f 'python scripts/[c]olab_queue.py'", shell=True, capture_output=True, text=True).stdout.split()
 if running:
     print("queue already running, pid(s):", running)
 else:
