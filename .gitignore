@@ -13,3 +13,4 @@ report/*.log
 report/*.out
 local_runs/
 secret_test_questions.jsonl
+to_submit/
