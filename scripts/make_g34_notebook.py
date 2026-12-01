@@ -133,7 +133,7 @@ if running:
     print("queue already running, pid(s):", running)
 else:
     subprocess.run("git pull -q", shell=True)
-    subprocess.Popen("nohup python scripts/colab_queue.py --slots 3 >> outputs/logs/queue.txt 2>&1 &", shell=True)
+    subprocess.Popen("setsid nohup python scripts/colab_queue.py --slots 3 >> outputs/logs/queue.txt 2>&1 &", shell=True)
     print("queue started in the background; log: outputs/logs/queue.txt")
 """)
 md("Status (re-run this cell any time; it is also what keeps the runtime marked as active):")
@@ -143,6 +143,10 @@ code("""
 """)
 code("""
 !python -m harness.summarize --group G34 --split dev
+""")
+md("Live progress (prints every 5 minutes and keeps running, which keeps the runtime active; stopping it does not stop the queue):")
+code("""
+!bash scripts/watch_progress.sh
 """)
 
 nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4"},
